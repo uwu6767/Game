@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ของเด็ด ห้ามพลาด! 🔥</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: white;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .money-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .coin {
+      position: absolute;
+      font-size: 24px;
+      animation: fall linear infinite;
+      opacity: 0.15;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-60px) rotate(0deg); opacity: 0.15; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      padding: 44px 36px;
+      max-width: 440px;
+      width: 100%;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #11998e, #38ef7d);
+      color: #0a2a0a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .emoji-big { font-size: 56px; margin-bottom: 12px; display: block; }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .highlight {
+      color: #38ef7d;
+      font-weight: 700;
+    }
+
+    .timer-box {
+      background: rgba(56,239,125,0.1);
+      border: 1px solid rgba(56,239,125,0.3);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 18px 0 24px;
+      font-size: 14px;
+      color: #38ef7d;
+    }
+
+    .timer-box span {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    /* THE BUTTON */
+    #prank-btn {
+      position: fixed;
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      color: #0a2a0a;
+      font-family: 'Kanit', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 16px 36px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 32px rgba(56,239,125,0.35);
+      transition: transform 0.1s, box-shadow 0.1s;
+      white-space: nowrap;
+      z-index: 999;
+    }
+
+    #prank-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .miss-count {
+      margin-top: 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      min-height: 20px;
+    }
+
+    /* Give up modal */
+    #giveup-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    #giveup-modal.show { display: flex; }
+    .modal-box {
+      background: #1a2a1a;
+      border: 2px solid #38ef7d;
+      border-radius: 20px;
+      padding: 36px 32px;
+      max-width: 360px;
+      text-align: center;
+    }
+    .modal-box .big { font-size: 52px; margin-bottom: 12px; }
+    .modal-box h2 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+    .modal-box p { color: rgba(255,255,255,0.65); font-size: 14px; line-height: 1.6; }
+    .modal-btn {
+      margin-top: 20px;
+      display: inline-block;
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      color: #0a2a0a;
+      font-family: 'Kanit', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Falling coins bg -->
+<div class="money-bg" id="money-bg"></div>
+
+<div class="card">
+  <div class="badge">🔥 เฉพาะคนที่เห็นโพสต์นี้เท่านั้น</div>
+  <span class="emoji-big">🎁</span>
+  <h1>มีของเด็ดมากให้แก!<br><span class="highlight">รีบกดก่อนหมด 🔥</span></h1>
+  <p class="subtitle">มีแค่ไม่กี่คนเท่านั้นที่ได้รับสิทธิ์พิเศษนี้ กดด้านล่างเพื่อดูของเด็ดก่อนใคร!</p>
+  <div class="timer-box">
+    ⏰ หมดเขต <span id="countdown">09:59</span> น.&nbsp;&nbsp;|&nbsp;&nbsp;เหลือดูได้อีก <span id="slots">7</span> คน
+  </div>
+  <p class="miss-count" id="miss-msg"></p>
+</div>
+
+<!-- Floating button -->
+<button id="prank-btn" onclick="handleClick()">👀 กดดูของเด็ดเลย!</button>
+
+<!-- Give up modal -->
+<div id="giveup-modal">
+  <div class="modal-box">
+    <div class="big">😂</div>
+    <h2>โดนหลอกแล้ว!</h2>
+    <p>ไม่มีเงินให้จริงหรอกนะ<br>แค่อยากดูว่าจะพยายามกดนานแค่ไหน 555</p>
+    <button class="modal-btn" onclick="restart()">ลองอีกครั้ง 🤡</button>
+  </div>
+</div>
+
+<script>
+  // Falling coins
+  const bg = document.getElementById('money-bg');
+  const emojis = ['🔥','👀','🎁','⭐','💥','🎉'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'coin';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.animationDuration = (4 + Math.random() * 6) + 's';
+    el.style.animationDelay = (Math.random() * 6) + 's';
+    el.style.fontSize = (16 + Math.random() * 20) + 'px';
+    bg.appendChild(el);
+  }
+
+  // Countdown timer
+  let totalSec = 599;
+  setInterval(() => {
+    if (totalSec > 0) totalSec--;
+    const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    document.getElementById('countdown').textContent = m + ':' + s;
+  }, 1000);
+
+  // Slots countdown
+  let slots = 7;
+  setInterval(() => {
+    if (slots > 1 && Math.random() < 0.3) {
+      slots--;
+      document.getElementById('slots').textContent = slots;
+    }
+  }, 4000);
+
+  // Button escape logic
+  const btn = document.getElementById('prank-btn');
+  let missCount = 0;
+  let giveUpTimer = null;
+  let escapeSpeed = 180; // ms debounce
+  let lastEscape = 0;
+
+  // Place button in center initially
+  function placeCenter() {
+    const bw = btn.offsetWidth, bh = btn.offsetHeight;
+    btn.style.left = (window.innerWidth / 2 - bw / 2) + 'px';
+    btn.style.top = (window.innerHeight / 2 - bh / 2 + 80) + 'px';
+  }
+  placeCenter();
+  window.addEventListener('resize', placeCenter);
+
+  function escapeBtn(mx, my) {
+    const now = Date.now();
+    if (now - lastEscape < escapeSpeed) return;
+    lastEscape = now;
+
+    const bw = btn.offsetWidth, bh = btn.offsetHeight;
+    const bx = btn.getBoundingClientRect().left + bw / 2;
+    const by = btn.getBoundingClientRect().top + bh / 2;
+
+    // Direction away from mouse
+    let dx = bx - mx;
+    let dy = by - my;
+    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    dx = (dx / dist) * 220;
+    dy = (dy / dist) * 220;
+
+    let nx = bx + dx - bw / 2;
+    let ny = by + dy - bh / 2;
+
+    // Clamp to viewport
+    const pad = 12;
+    nx = Math.max(pad, Math.min(window.innerWidth - bw - pad, nx));
+    ny = Math.max(pad, Math.min(window.innerHeight - bh - pad, ny));
+
+    btn.style.transition = 'left 0.18s ease, top 0.18s ease';
+    btn.style.left = nx + 'px';
+    btn.style.top = ny + 'px';
+  }
+
+  // Mouse proximity escape
+  document.addEventListener('mousemove', (e) => {
+    const bRect = btn.getBoundingClientRect();
+    const bx = bRect.left + bRect.width / 2;
+    const by = bRect.top + bRect.height / 2;
+    const dist = Math.hypot(e.clientX - bx, e.clientY - by);
+    if (dist < 120) escapeBtn(e.clientX, e.clientY);
+  });
+
+  // Touch proximity escape
+  document.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    const bRect = btn.getBoundingClientRect();
+    const bx = bRect.left + bRect.width / 2;
+    const by = bRect.top + bRect.height / 2;
+    const dist = Math.hypot(t.clientX - bx, t.clientY - by);
+    if (dist < 140) escapeBtn(t.clientX, t.clientY);
+  }, { passive: true });
+
+  const missLines = [
+    "อุ๊ย! พลาดไปนิดเดียว 😏",
+    "เกือบแล้ว! อีกนิดนึง 🤏",
+    "อย่าหมดหวัง ลองอีกครั้ง! 💪",
+    "ปุ่มขี้ตกใจนิดหน่อย 😂",
+    "มือสั่นป่าวเนี่ย? 👋",
+    "ไม่ยอมแพ้ใช่ม่ะ? 😤",
+    "ปุ่มวิ่งเก่งกว่าแกซะอีก 🏃",
+    "ฮ่าๆๆ แกสู้ปุ่มไม่ได้หรอก 555",
+  ];
+  let missIdx = 0;
+
+  function handleClick() {
+    // This fires only if somehow clicked (nearly impossible)
+    document.getElementById('giveup-modal').classList.add('show');
+  }
+
+  // Track misses by watching if mouse clicks near the btn but misses
+  document.addEventListener('click', (e) => {
+    const bRect = btn.getBoundingClientRect();
+    const inBtn = e.clientX >= bRect.left && e.clientX <= bRect.right &&
+                  e.clientY >= bRect.top && e.clientY <= bRect.bottom;
+    if (!inBtn) {
+      missCount++;
+      const msg = document.getElementById('miss-msg');
+      msg.textContent = missLines[missIdx % missLines.length];
+      missIdx++;
+
+      // After 10 misses show giveup button hint
+      if (missCount === 10) {
+        msg.innerHTML = missLines[missIdx % missLines.length] + ' <span style="color:#38ef7d;cursor:pointer;text-decoration:underline" onclick="document.getElementById(\'giveup-modal\').classList.add(\'show\')">ยอมแพ้?</span>';
+      }
+
+      // Escape faster after many misses (harder)
+      if (missCount > 5) escapeSpeed = 120;
+      if (missCount > 12) escapeSpeed = 60;
+    }
+  });
+
+  function restart() {
+    document.getElementById('giveup-modal').classList.remove('show');
+    missCount = 0;
+    missIdx = 0;
+    escapeSpeed = 180;
+    document.getElementById('miss-msg').textContent = '';
+    placeCenter();
+  }
+</script>
+</body>
+</html>
